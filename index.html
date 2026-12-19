@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="tr">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ProjectSalih — Okul sunumları</title>
+  <meta name="description" content="Dersler boyunca hazırlanan tüm sunumlar tek bir yerde.">
+  <meta property="og:title" content="ProjectSalih — Okul sunumları">
+  <meta property="og:description" content="Dersler boyunca hazırlanan tüm sunumlar tek bir yerde.">
+  <meta name="theme-color" content="#0f0e0c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+  :root{
+    --paper:#f4f0e8; --ink:#0f0e0c; --field:#fffdf8; --card:#ffffff;
+    --muted:#8c867a; --muted-dark:#5f5a50; --line:#dcd5c6; --accent:#ff5a2e;
+    --display:'Montserrat','Helvetica Neue',Arial,sans-serif;
+    --text:'Inter','Helvetica Neue',Arial,sans-serif;
+  }
+  [data-theme="dark"]{
+    --paper:#0f0e0c; --ink:#f4f0e8; --field:#1a1915; --card:#1a1915;
+    --muted:#7d776b; --muted-dark:#a39c8e; --line:#2a2722;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--text);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background .3s ease,color .3s ease}
+  body.big{zoom:1.15}
+  a{color:inherit;text-decoration:none}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  [hidden]{display:none!important}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+
+  /* ---------- Top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;gap:20px;height:72px}
+  .brand{font-family:var(--display);font-weight:900;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;white-space:nowrap}
+  .brand-mark{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:32px;padding:0 8px;white-space:nowrap;letter-spacing:.02em;border-radius:10px;background:var(--ink);color:var(--paper);font-family:var(--display);font-weight:900;font-size:15px}
+  .brand-mark b{color:var(--accent)}
+  .search{flex:1;max-width:520px;position:relative;margin-left:auto}
+  .search input{width:100%;padding:11px 16px 11px 42px;border-radius:999px;border:1px solid var(--line);background:var(--field);font-size:15px}
+  .search input::placeholder{color:#a39c8e}
+  .search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  .nav{display:flex;gap:4px;align-items:center}
+  .nav button{border:0;background:transparent;padding:9px 14px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted-dark)}
+  .nav button:hover{color:var(--ink);background:var(--line)}
+  .nav button[aria-current="true"]{color:var(--paper);background:var(--ink)}
+  .icon-btn{border:1px solid var(--line);background:transparent;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+  .icon-btn:hover{border-color:var(--ink)}
+
+  /* ---------- Stories (subject rings) ---------- */
+  .stories{display:flex;gap:18px;overflow-x:auto;padding:24px 0 8px;scrollbar-width:none}
+  .stories::-webkit-scrollbar{display:none}
+  .story{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:84px;font-size:13px;font-weight:600;color:var(--muted-dark);text-align:center}
+  .story .ring{width:74px;height:74px;border-radius:50%;padding:3px;background:conic-gradient(var(--c) 0 100%);display:grid;place-items:center;transition:transform .2s ease}
+  .story:hover .ring{transform:scale(1.04)}
+  .story .ring span{width:100%;height:100%;border-radius:50%;border:3px solid var(--paper);background:var(--c);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:22px}
+  .story.on{color:var(--ink)}
+  .story.on .ring{background:var(--ink)}
+
+  /* ---------- Feed ---------- */
+  .greet{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:20px 0 8px}
+  .greet h1{font-family:var(--display);font-weight:900;font-size:clamp(28px,4vw,40px);letter-spacing:-.03em;line-height:1.05}
+  .greet h1 em{font-style:normal;color:var(--accent)}
+  .greet p{color:var(--muted-dark);font-size:14px}
+  .section-title{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em;margin:36px 0 18px;display:flex;align-items:center;gap:10px}
+  .section-title small{font-family:var(--text);font-weight:500;font-size:14px;color:var(--muted)}
+  .feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:36px 24px;padding-bottom:96px}
+  .video{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .thumb{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--c);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:18px;transition:transform .25s ease,border-radius .25s ease}
+  .thumb::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 10%,rgba(255,255,255,.22),transparent 45%);pointer-events:none}
+  .video:hover .thumb{transform:translateY(-3px);border-radius:20px}
+  .thumb .subj{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.28);padding:5px 10px;border-radius:999px}
+  .thumb .big-t{font-family:var(--display);font-weight:900;font-size:clamp(20px,2.4vw,26px);line-height:1.08;letter-spacing:-.02em;position:relative;z-index:1;margin-top:auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .thumb .new{background:#fff;color:var(--ink)}
+  .thumb .dur{margin-left:auto;font-size:12px;font-weight:700;background:rgba(0,0,0,.45);padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:6px;z-index:1}
+  .thumb .toprow{display:flex;align-items:center;gap:8px;position:relative;z-index:1}
+  .new{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:#fff;padding:4px 9px;border-radius:999px}
+  .info{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+  .avatar{width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:900;font-size:17px;border:0}
+  .avatar:hover{outline:2px solid var(--c);outline-offset:2px}
+  .vtitle{font-family:var(--display);font-weight:700;font-size:16px;line-height:1.3;letter-spacing:-.005em}
+  .vtitle a:hover{color:var(--accent)}
+  .vmeta{font-size:13px;color:var(--muted-dark);margin-top:4px;line-height:1.45}
+  .vactions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .act{border:1px solid var(--line);background:transparent;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all .2s ease}
+  .act:hover{border-color:var(--ink)}
+  .act[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .act[aria-pressed="true"].like{background:var(--accent);border-color:var(--accent);color:#fff}
+  .act.open{width:100%;justify-content:center;padding:10px 13px;background:var(--accent);border-color:var(--accent);color:#fff}
+  .act.open:hover{background:#ff7048;border-color:#ff7048}
+
+  /* ---------- Channel ---------- */
+  .banner{border-radius:24px;background:var(--c);color:#fff;padding:clamp(28px,5vw,56px);position:relative;overflow:hidden;margin-top:20px;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end}
+  .banner::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 90% 0%,rgba(255,255,255,.22),transparent 50%);pointer-events:none}
+  .banner .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.85;position:relative;z-index:1}
+  .banner h1{font-family:var(--display);font-weight:900;font-size:clamp(40px,7vw,80px);letter-spacing:-.04em;line-height:.95;margin-top:10px;position:relative;z-index:1}
+  .chan{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 0 4px}
+  .chan p{color:var(--muted-dark);font-size:14px}
+  .sub{border:0;padding:12px 22px;border-radius:999px;font-weight:700;font-size:14px;background:var(--ink);color:var(--paper)}
+  .sub[aria-pressed="true"]{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .sub:hover{opacity:.85}
+
+  /* ---------- Home banner ---------- */
+  .hero-band{margin-top:24px;background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(28px,5vw,64px);display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;position:relative;overflow:hidden}
+  .hero-band::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 340px at var(--mx,82%) var(--my,12%),rgba(255,90,46,.5),rgba(255,90,46,0) 70%)}
+  .hero-txt{position:relative;z-index:1;max-width:620px}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+  .hero-band h1{font-family:var(--display);font-weight:900;font-size:clamp(48px,8vw,96px);letter-spacing:-.045em;line-height:.9;margin-top:14px}
+  .hero-band h1 em{font-style:normal;color:var(--accent)}
+  .hero-sub{font-size:16px;opacity:.75;margin-top:18px;max-width:480px}
+  .hero-stats{display:flex;gap:36px;position:relative;z-index:1}
+  .hero-stats b{display:block;font-family:var(--display);font-weight:900;font-size:clamp(36px,5vw,56px);letter-spacing:-.03em;line-height:1;color:var(--accent)}
+  .hero-stats span{font-size:13px;opacity:.7}
+  .ghost-grid{display:flex;justify-content:center;gap:14px;margin-bottom:28px}
+  .ghost-grid span{width:132px;aspect-ratio:16/9;border-radius:12px;background:var(--c);opacity:.85}
+  .ghost-grid span:nth-child(2){transform:translateY(-10px);opacity:.6}
+  .ghost-grid span:nth-child(3){opacity:.35}
+  .empty h2{font-family:var(--display);font-weight:800;font-size:26px;color:var(--ink);letter-spacing:-.02em}
+  .empty p{margin-top:8px}
+
+  /* ---------- Empty ---------- */
+  .empty{grid-column:1/-1;text-align:center;padding:72px 20px;background:var(--card);border:1px solid var(--line);border-radius:24px;color:var(--muted-dark)}
+  .stack{position:relative;width:120px;height:84px;margin:0 auto 26px}
+  .stack span{position:absolute;left:0;top:0;width:120px;height:84px;border-radius:14px;border:1px solid var(--line);background:var(--field)}
+  .stack span:nth-child(1){transform:translate(-18px,14px) rotate(-6deg);opacity:.45}
+  .stack span:nth-child(2){transform:translate(-6px,6px) rotate(-2deg);opacity:.7}
+  .stack span:nth-child(3){background:var(--ink);border-color:var(--ink)}
+  .empty h2{font-family:var(--display);font-weight:800;font-size:26px;color:var(--ink);letter-spacing:-.02em}
+  .empty p{margin-top:8px}
+  .planned{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .planned span{font-size:13px;border:1px dashed var(--line);border-radius:999px;padding:6px 14px}
+  .note{grid-column:1/-1;text-align:center;padding:60px 0;color:var(--muted-dark)}
+
+  footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color:var(--muted)}
+  footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  @media (max-width:860px){
+    .topbar .wrap{height:auto;padding-top:14px;padding-bottom:14px;flex-wrap:wrap;gap:12px}
+    .search{order:3;max-width:none;flex-basis:100%;margin-left:0}
+    .nav{margin-left:auto}
+    .nav button{padding:8px 10px;font-size:13px}
+    .brand-txt{display:none}
+  }
+  @media (max-width:520px){
+    .wrap{padding:0 16px}
+    .feed{grid-template-columns:1fr;gap:32px}
+    .icon-btn.theme{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
+
+  /* ---------- Yönetici paneli ---------- */
+  .adm{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px;overflow:auto}
+  .adm-box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:26px;width:100%;max-width:520px;max-height:92vh;overflow:auto}
+  .adm h2{font-family:var(--display);font-weight:900;font-size:22px;margin-bottom:6px}
+  .adm p.s{font-size:13px;color:var(--muted-dark);margin-bottom:14px}
+  .adm label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+  .adm input[type=text],.adm input[type=password],.adm textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--field)}
+  .adm .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .adm .btn{border:0;padding:10px 18px;border-radius:999px;font-weight:700;background:var(--accent);color:#fff}
+  .adm .btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .adm .msg{font-size:13px;margin-top:12px;min-height:18px;color:var(--muted-dark)}
+  .adm .msg.err{color:#d6336c}
+  .adm ul{list-style:none;margin-top:8px}
+  .adm li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .adm li button{border:0;background:none;color:#d6336c;font-weight:700}
+  </style>
+ </head>
+ <body>
+  <header class="topbar">
+   <div class="wrap">
+    <a class="brand" href="#/" aria-label="Ana sayfa"> <span class="brand-mark">P<b>S</b></span><span class="brand-txt">ProjectSalih</span> </a> <label class="search"> 
+     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+     </svg> 
+     <input id="q" type="search" placeholder="Sunum veya ders ara" aria-label="Sunum veya ders ara"> 
+    </label>
+    <nav class="nav" aria-label="Ana menü">
+     <button type="button" data-route="home" onclick="go('#/')">Ana sayfa</button> <button type="button" data-route="kesfet" onclick="go('#/kesfet')">Keşfet</button> <button type="button" data-route="kaydedilenler" onclick="go('#/kaydedilenler')">Kaydedilenler</button> <button type="button" class="icon-btn theme" id="theme">Açık / Koyu</button> <button type="button" class="icon-btn" id="big" aria-pressed="false">Büyük yazı</button>
+     <button type="button" class="icon-btn" id="adminBtn">Yönetici</button>
+    </nav>
+   </div>
+  </header>
+  <main class="wrap" id="app"></main>
+  <div class="adm" id="adm" hidden><div class="adm-box" role="dialog" aria-modal="true" aria-label="Yönetici paneli"><div id="admBody"></div></div></div>
+  <footer>
+   <div class="wrap">
+    <span>ProjectSalih · <span id="year">2026 — 2027 Eğitim Yılı</span></span> <span id="updated"></span>
+   </div>
+  </footer>
+  <script>
+/* ============================================================
+   AYARLAR
+   ============================================================ */
+const CONFIG = {
+  owner: "Salih",
+  school: "",
+  year: "2026 — 2027 Eğitim Yılı",
+  updated: "",               // örn. "19 Aralık 2026"
+  planned: []                // boşken gösterilecek dersler, örn. ["Tarih", "Fen Bilimleri"]
+};
+
+/* ============================================================
+   SUNUMLAR
+   Her sunum için bir satır ekleyin:
+   { title: "Başlık", subject: "Ders", term: "1. Dönem", desc: "Kısa açıklama",
+     url: "https://…", slides: 12, by: "Salih", added: "2026-12-19" }
+   url ve title zorunlu; diğerleri isteğe bağlı.
+   ============================================================ */
+CONFIG.github = { owner: "", repo: "", branch: "main" };  // GitHub Pages adresinden otomatik bulunur; gerekirse doldurun
+let SUNUMLAR = [];  // sunumlar.json dosyasından yüklenir
+
+/* ============================================================ */
+const PALETTE = ['#ff5a2e', '#2f6df6', '#1f9d63', '#c9891c', '#8b5cf6', '#d6336c', '#0ea5a4', '#6b7280'];
+const KEY = { likes: 'ps-likes', saves: 'ps-saves', subs: 'ps-subs', opens: 'ps-opens', theme: 'ps-theme', big: 'ps-big' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const read = k => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch { return {}; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const keyOf = s => s.url || s.title;
+const subjects = () => [...new Set(SUNUMLAR.map(s => s.subject).filter(Boolean))];
+const colorOf = subj => PALETTE[Math.max(0, subjects().indexOf(subj)) % PALETTE.length];
+const isNew = s => { if (!s.added) return false; const d = (Date.now() - new Date(s.added)) / 864e5; return d >= 0 && d <= 14; };
+const HEART = on => `<svg width="15" height="15" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.5 1.1 4.2 2.3C11.7 6.1 13.2 5 15.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>`;
+const BOOK = on => `<svg width="14" height="14" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>`;
+const initials = subj => (subj || '?').trim().charAt(0).toLocaleUpperCase('tr-TR');
+const hasHttp = u => !!u && !/^\s*(javascript|data|vbscript):/i.test(u);
+
+let query = '';
+function route(){
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  const [name, ...rest] = h.split('/');
+  return { name: name || 'home', arg: rest.join('/') };
+}
+function go(hash){ if (location.hash === hash) render(); else location.hash = hash; }
+
+/* ---- Kartlar ---- */
+function card(s){
+  const k = keyOf(s), likes = read(KEY.likes), saves = read(KEY.saves), opens = read(KEY.opens);
+  const liked = !!likes[k], saved = !!saves[k];
+  const c = colorOf(s.subject);
+  const meta = [s.term, s.by ? s.by : '', opens[k] ? opens[k] + ' kez açıldı' : ''].filter(Boolean).map(esc).join(' · ');
+  return `
+  <article class="video">
+    <a class="thumb" href="${esc(hasHttp(s.url) ? s.url : '#')}" target="_blank" rel="noopener" data-open="${esc(k)}" style="--c:${c}" aria-label="${esc(s.title)} sunumunu aç">
+      <span class="toprow"><span class="subj">${esc(s.subject || 'Genel')}</span>${isNew(s) ? '<span class="new">Yeni</span>' : ''}${s.slides ? `<span class="dur">${s.slides} slayt</span>` : ''}</span>
+      <span class="big-t">${esc(s.title)}</span>
+    </a>
+    <div class="info">
+      <button class="avatar" type="button" style="--c:${c}" data-channel="${esc(s.subject || '')}" aria-label="${esc(s.subject || '')} sayfasına git">${esc(initials(s.subject))}</button>
+      <div>
+        <h2 class="vtitle"><a href="${esc(hasHttp(s.url) ? s.url : '#')}" target="_blank" rel="noopener" data-open="${esc(k)}">${esc(s.title)}</a></h2>
+        <p class="vmeta">${esc(s.subject || '')}${meta ? ' · ' + meta : ''}</p>
+        ${s.desc ? `<p class="vmeta">${esc(s.desc)}</p>` : ''}
+        <div class="vactions">
+          <button class="act like" type="button" aria-pressed="${liked}" data-act="like" data-key="${esc(k)}">${HEART(liked)} ${liked ? 'Beğenildi' : 'Beğen'}</button>
+          <button class="act" type="button" aria-pressed="${saved}" data-act="save" data-key="${esc(k)}">${BOOK(saved)} ${saved ? 'Kaydedildi' : 'Kaydet'}</button>
+          <a class="act open" href="${esc(hasHttp(s.url) ? s.url : '#')}" target="_blank" rel="noopener" data-open="${esc(k)}">Sunumu aç →</a>
+        </div>
+      </div>
+    </div>
+  </article>`;
+}
+
+function filtered(items){
+  const q = query.trim().toLowerCase();
+  return q ? items.filter(s => [s.title, s.subject, s.desc, s.by].join(' ').toLowerCase().includes(q)) : items;
+}
+
+function emptyCard(){
+  const planned = CONFIG.planned.length ? `<div class="planned">${CONFIG.planned.map(p => `<span>${esc(p)}</span>`).join('')}</div>` : '';
+  return `<div class="empty">
+    <div class="ghost-grid" aria-hidden="true"><span style="--c:#ff5a2e"></span><span style="--c:#2f6df6"></span><span style="--c:#1f9d63"></span></div>
+    <h2>İlk sunumlar yakında geliyor</h2>
+    <p>Dersler için hazırlanan sunumlar burada kart kart görünecek. Hazır olduğunda bu alan doluyor.</p>${planned}</div>`;
+}
+
+/* ---- Ekranlar ---- */
+function viewHome(){
+  const subs = subjects();
+  const banner = `
+    <section class="hero-band">
+      <div class="hero-txt">
+        <p class="kicker">Okul sunumları arşivi</p>
+        <h1>Project<em>Salih</em></h1>
+        <p class="hero-sub">Dersler boyunca hazırlanan tüm sunumlar, derse göre düzenli ve tek bir yerde.</p>
+      </div>
+      <div class="hero-stats">
+        <div><b>${SUNUMLAR.length}</b><span>sunum</span></div>
+        <div><b>${subs.length}</b><span>ders</span></div>
+      </div>
+    </section>`;
+  const stories = subs.length ? `
+    <div class="stories" role="list" aria-label="Dersler">
+      ${subs.map(s => `<a class="story" role="listitem" href="#/ders/${encodeURIComponent(s)}" style="--c:${colorOf(s)}">
+        <span class="ring"><span>${esc(initials(s))}</span></span>${esc(s)}</a>`).join('')}
+    </div>` : '';
+  const items = filtered(SUNUMLAR);
+  const feed = SUNUMLAR.length
+    ? (items.length ? items.map(card).join('') : `<p class="note">Aradığınız kriterde sunum bulunamadı.</p>`)
+    : emptyCard();
+  return `
+    ${banner}
+    ${stories}
+    <div class="section-title">Yeni ve tüm sunumlar</div>
+    <div class="feed">${feed}</div>`;
+}
+
+function viewDiscover(){
+  if (!SUNUMLAR.length) return `<div class="section-title">Keşfet</div><div class="feed">${emptyCard()}</div>`;
+  const opens = read(KEY.opens), likes = read(KEY.likes);
+  const score = s => (opens[keyOf(s)] || 0) + (likes[keyOf(s)] ? 2 : 0);
+  const items = filtered([...SUNUMLAR].sort((a, b) => score(b) - score(a)));
+  return `<div class="section-title">Keşfet <small>Bu cihazda en çok ilgi gören sunumlar</small></div>
+    <div class="feed">${items.length ? items.map(card).join('') : '<p class="note">Sonuç yok.</p>'}</div>`;
+}
+
+function viewSaved(){
+  const saves = read(KEY.saves);
+  const items = filtered(SUNUMLAR.filter(s => saves[keyOf(s)]));
+  const body = items.length ? items.map(card).join('')
+    : `<div class="empty"><h2>Henüz kaydedilen yok</h2><p>Beğendiğiniz sunumlarda “Kaydet” düğmesine basın, burada toplansın.</p></div>`;
+  return `<div class="section-title">Kaydedilenler</div><div class="feed">${body}</div>`;
+}
+
+function viewChannel(subj){
+  const items = SUNUMLAR.filter(s => s.subject === subj);
+  const c = colorOf(subj);
+  const subbed = !!read(KEY.subs)[subj];
+  if (!items.length) return `<a class="story" href="#/">← Ana sayfa</a>${banner(subj, c, 0)}<div class="feed">${emptyCard()}</div>`;
+  return `
+    <div style="padding-top:20px"><a href="#/" style="font-size:14px;color:var(--muted-dark)">← Ana sayfa</a></div>
+    ${banner(subj, c, items.length)}
+    <div class="chan">
+      <p>${items.length} sunum · ${esc(CONFIG.owner)}</p>
+      <button class="sub" type="button" aria-pressed="${subbed}" data-act="sub" data-subject="${esc(subj)}">${subbed ? 'Abonesiniz' : 'Abone ol'}</button>
+    </div>
+    <div class="section-title">Sunumlar</div>
+    <div class="feed">${filtered(items).map(card).join('')}</div>`;
+}
+function banner(subj, c, n){
+  return `<section class="banner" style="--c:${c}"><span class="kicker">Ders sayfası</span><h1>${esc(subj)}</h1></section>`;
+}
+
+/* ---- Çizim ---- */
+function render(){
+  const r = route();
+  document.querySelectorAll('.nav button[data-route]').forEach(b => b.setAttribute('aria-current', String(b.dataset.route === (r.name === 'ders' ? 'home' : r.name))));
+  let html;
+  if (r.name === 'kesfet') html = viewDiscover();
+  else if (r.name === 'kaydedilenler') html = viewSaved();
+  else if (r.name === 'ders') html = viewChannel(r.arg);
+  else html = viewHome();
+  $('app').innerHTML = html;
+  $('updated').textContent = CONFIG.updated ? 'Son güncelleme: ' + CONFIG.updated : '';
+  $('year').textContent = CONFIG.year;
+}
+
+/* ---- Tıklamalar: beğen, kaydet, abone ol, açılış sayısı ---- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act], [data-open], [data-channel]');
+  if (!t) return;
+  if (t.dataset.channel !== undefined && t.tagName === 'BUTTON'){ go('#/ders/' + encodeURIComponent(t.dataset.channel)); return; }
+  if (t.dataset.open !== undefined){
+    const o = read(KEY.opens); o[t.dataset.open] = (o[t.dataset.open] || 0) + 1; write(KEY.opens, o);
+    return render();
+  }
+  const act = t.dataset.act;
+  if (act === 'like'){ const v = read(KEY.likes); v[t.dataset.key] ? delete v[t.dataset.key] : v[t.dataset.key] = true; write(KEY.likes, v); }
+  if (act === 'save'){ const v = read(KEY.saves); v[t.dataset.key] ? delete v[t.dataset.key] : v[t.dataset.key] = true; write(KEY.saves, v); }
+  if (act === 'sub'){ const v = read(KEY.subs); v[t.dataset.subject] ? delete v[t.dataset.subject] : v[t.dataset.subject] = true; write(KEY.subs, v); }
+  if (act) render();
+});
+
+/* ---- Ana sayfa bandındaki turuncu ışık fareyi takip eder ---- */
+(() => {
+  const state = new WeakMap();
+  const step = band => {
+    const st = state.get(band);
+    st.cx += (st.tx - st.cx) * 0.12; st.cy += (st.ty - st.cy) * 0.12;
+    band.style.setProperty('--mx', st.cx.toFixed(2) + '%');
+    band.style.setProperty('--my', st.cy.toFixed(2) + '%');
+    st.raf = (Math.abs(st.tx - st.cx) + Math.abs(st.ty - st.cy) > 0.05) ? requestAnimationFrame(() => step(band)) : null;
+  };
+  const aim = e => {
+    const band = e.target.closest && e.target.closest('.hero-band');
+    if (!band || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = band.getBoundingClientRect();
+    if (!state.has(band)) state.set(band, { cx: 82, cy: 12, tx: 82, ty: 12, raf: null });
+    const st = state.get(band);
+    st.tx = (e.clientX - r.left) / r.width * 100;
+    st.ty = (e.clientY - r.top) / r.height * 100;
+    if (!st.raf) st.raf = requestAnimationFrame(() => step(band));
+  };
+  document.addEventListener('pointermove', aim);
+})();
+
+/* ---- Arama ---- */
+$('q').addEventListener('input', e => { query = e.target.value; render(); });
+
+/* ---- Açık / koyu, büyük yazı ---- */
+function setTheme(t){ document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light'; }
+$('theme').onclick = () => { const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(n); try { localStorage.setItem(KEY.theme, n); } catch {} };
+setTheme(localStorage.getItem(KEY.theme) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+function setBig(on){ document.body.classList.toggle('big', on); $('big').setAttribute('aria-pressed', String(on)); $('big').textContent = on ? 'Normal yazı' : 'Büyük yazı'; }
+$('big').onclick = () => { const on = !document.body.classList.contains('big'); setBig(on); try { localStorage.setItem(KEY.big, on ? '1' : '0'); } catch {} };
+setBig(localStorage.getItem(KEY.big) === '1');
+
+/* ---- Başlat ---- */
+window.addEventListener('hashchange', render);
+document.documentElement.style.setProperty('--u', '1');
+render();
+
+/* ============================================================
+   SUNUM LİSTESİ (sunumlar.json) VE YÖNETİCİ PANELİ
+   ============================================================ */
+async function loadList(){
+  try{ const r = await fetch('sunumlar.json?v=' + Date.now(), { cache: 'no-store' });
+       if (r.ok){ const d = await r.json(); SUNUMLAR = Array.isArray(d) ? d : (d.sunumlar || []); } } catch {}
+  render();
+}
+const TOKEN_KEY = 'ps-token';
+const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; } };
+const setToken = v => { try { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); } catch {} };
+function repoInfo(){
+  const c = CONFIG.github || {}, h = location.hostname, gh = h.endsWith('.github.io');
+  const seg = location.pathname.split('/')[1] || '';
+  return { owner: c.owner || (gh ? h.split('.')[0] : ''),
+           repo: c.repo || (gh ? (seg && !/\.html?$/i.test(seg) ? seg : h) : ''),
+           branch: c.branch || 'main' };
+}
+const b64 = buf => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+const slug = t => (t.toLocaleLowerCase('tr-TR').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')) || 'sunum';
+async function ghApi(path, query, opt = {}){
+  const { owner, repo } = repoInfo();
+  if (!owner || !repo) throw new Error('Repo bulunamadı. CONFIG.github içine owner ve repo yazın.');
+  const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}${query || ''}`;
+  return fetch(url, { ...opt, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + getToken(), ...(opt.headers || {}) } });
+}
+async function putFile(path, contentB64, message){
+  const { branch } = repoInfo();
+  let sha; const g = await ghApi(path, '?ref=' + branch);
+  if (g.status === 200) sha = (await g.json()).sha;
+  else if (g.status === 401 || g.status === 403) throw new Error('Token hatalı ya da yetkisiz (Contents: Read and write gerekli).');
+  else if (g.status !== 404) throw new Error('GitHub hatası: ' + g.status);
+  const r = await ghApi(path, '', { method: 'PUT', body: JSON.stringify({ message, content: contentB64, branch, ...(sha ? { sha } : {}) }) });
+  if (!r.ok){ const e = await r.json().catch(() => ({})); throw new Error(e.message || ('Yükleme hatası: ' + r.status)); }
+}
+async function getList(){
+  const r = await ghApi('sunumlar.json', '?ref=' + repoInfo().branch);
+  if (r.status === 404) return [];
+  if (!r.ok) throw new Error('Liste okunamadı: ' + r.status);
+  const j = await r.json();
+  const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, '')), c => c.charCodeAt(0))));
+  return Array.isArray(d) ? d : (d.sunumlar || []);
+}
+const saveList = (list, msg) => putFile('sunumlar.json', b64(new TextEncoder().encode(JSON.stringify(list, null, 2)).buffer), msg);
+
+const adm = $('adm'), admBody = $('admBody');
+const say = (t, err) => { const m = $('admMsg'); if (m){ m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); } };
+function closeAdmin(){ adm.hidden = true; }
+adm.addEventListener('click', e => { if (e.target === adm) closeAdmin(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAdmin(); });
+$('adminBtn').onclick = () => { adm.hidden = false; getToken() ? panel() : loginView(); };
+
+function loginView(){
+  admBody.innerHTML = `<h2>Yönetici girişi</h2>
+    <p class="s">GitHub token'ınızı yapıştırın. Token sadece bu tarayıcıda saklanır, repoya yazılmaz.</p>
+    <label for="tk">GitHub token</label><input id="tk" type="password" autocomplete="off" placeholder="github_pat_…">
+    <div class="msg" id="admMsg"></div>
+    <div class="row"><button class="btn" id="tkOk">Giriş</button><button class="btn g" id="tkX">Kapat</button></div>`;
+  $('tkX').onclick = closeAdmin;
+  $('tkOk').onclick = async () => {
+    const v = $('tk').value.trim(); if (!v) return;
+    setToken(v); say('Kontrol ediliyor…');
+    try { await getList(); panel(); } catch (e) { setToken(''); say(e.message, true); }
+  };
+}
+function panel(){
+  admBody.innerHTML = `<h2>Sunum yükle</h2>
+    <p class="s">Yüklenen dosyalar doğrudan GitHub reposuna kaydedilir. Site 1–2 dakika içinde güncellenir.</p>
+    <label for="f-title">Sunum adı *</label><input id="f-title" type="text">
+    <label for="f-subject">Ders</label><input id="f-subject" type="text" placeholder="Tarih, Fen Bilimleri…">
+    <label for="f-term">Dönem</label><input id="f-term" type="text" placeholder="1. Dönem">
+    <label for="f-desc">Açıklama</label><input id="f-desc" type="text">
+    <label for="f-files">Dosya(lar) *</label><input id="f-files" type="file" multiple>
+    <label style="font-weight:500"><input id="f-dir" type="checkbox"> Tek tek dosya yerine bütün klasörü seç</label>
+    <div class="msg" id="admMsg"></div>
+    <div class="row"><button class="btn" id="upBtn">Yükle</button><button class="btn g" id="lsBtn">Listeyi yönet</button><button class="btn g" id="outBtn">Çıkış</button></div>`;
+  $('f-dir').onchange = e => { const f = $('f-files'); f.value = ''; e.target.checked ? f.setAttribute('webkitdirectory', '') : f.removeAttribute('webkitdirectory'); };
+  $('outBtn').onclick = () => { setToken(''); closeAdmin(); };
+  $('lsBtn').onclick = manage;
+  $('upBtn').onclick = doUpload;
+}
+async function doUpload(){
+  const title = $('f-title').value.trim();
+  const files = [...$('f-files').files].filter(f => !f.name.startsWith('.'));
+  if (!title || !files.length) return say('Sunum adı ve en az bir dosya gerekli.', true);
+  if (files.some(f => f.size > 50 * 1024 * 1024)) return say('Dosya başına en fazla 50 MB.', true);
+  $('upBtn').disabled = true;
+  try {
+    const rels = files.map(f => f.webkitRelativePath ? f.webkitRelativePath.split('/').slice(1).join('/') : f.name);
+    const entry = rels.find(r => r.toLowerCase() === 'index.html') || rels.find(r => /\.html?$/i.test(r)) || rels[0];
+    const dir = 'sunumlar/' + slug(title) + '-' + Date.now().toString(36);
+    for (let i = 0; i < files.length; i++){
+      say(`Yükleniyor ${i + 1}/${files.length}: ${rels[i]}`);
+      await putFile(dir + '/' + rels[i], b64(await files[i].arrayBuffer()), 'Sunum dosyası: ' + title);
+    }
+    say('Liste güncelleniyor…');
+    const list = await getList();
+    list.push({ title, subject: $('f-subject').value.trim(), term: $('f-term').value.trim(), desc: $('f-desc').value.trim(),
+                url: dir + '/' + entry.split('/').map(encodeURIComponent).join('/'), by: CONFIG.owner, added: new Date().toISOString().slice(0, 10) });
+    await saveList(list, 'Sunum eklendi: ' + title);
+    SUNUMLAR = list; render(); panel();
+    say('Tamam! Sunum yüklendi. Sitenin güncellenmesi 1–2 dakika sürebilir.');
+  } catch (e) { say(e.message, true); $('upBtn').disabled = false; }
+}
+async function manage(){
+  say('Liste alınıyor…');
+  try {
+    const list = await getList();
+    admBody.innerHTML = `<h2>Listeyi yönet</h2><p class="s">Kaldırılan sunum listeden çıkar; dosyaları repoda kalır.</p>
+      <ul>${list.map((x, i) => `<li><span>${esc(x.title)}</span><button data-i="${i}">Kaldır</button></li>`).join('') || '<li>Henüz sunum yok.</li>'}</ul>
+      <div class="msg" id="admMsg"></div><div class="row"><button class="btn g" id="bk">← Geri</button></div>`;
+    $('bk').onclick = panel;
+    admBody.querySelectorAll('li button').forEach(b => b.onclick = async () => {
+      try { say('Kaldırılıyor…'); list.splice(+b.dataset.i, 1); await saveList(list, 'Sunum listeden kaldırıldı'); SUNUMLAR = list; render(); manage(); }
+      catch (e) { say(e.message, true); }
+    });
+  } catch (e) { say(e.message, true); }
+}
+loadList();
+</script>
+ </body>
+</html>
