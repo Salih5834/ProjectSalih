@@ -166,7 +166,19 @@
   .adm ul{list-style:none;margin-top:8px}
   .adm li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
   .adm li button{border:0;background:none;color:#d6336c;font-weight:700}
-  </style>
+  
+  /* ---------- Sunum kartları ---------- */
+  .feed{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:24px}
+  .deck{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+  .deck:hover{border-color:var(--c)}
+  .cover{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:var(--c);border-bottom:4px solid var(--c)}
+  .cover iframe{position:absolute;top:0;left:0;width:400%;height:400%;border:0;transform:scale(.25);transform-origin:0 0;pointer-events:none;background:#fff}
+  .cover .fallback{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#fff;font:900 26px/1.15 var(--display)}
+  .cover .new{position:absolute;top:12px;left:12px}
+  .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .body .vactions{margin-top:auto;padding-top:10px;flex-wrap:nowrap}
+  .body .act.open{width:auto;flex:1}
+</style>
  </head>
  <body>
   <header class="topbar">
@@ -247,23 +259,23 @@ function card(s){
   const liked = !!likes[k], saved = !!saves[k];
   const c = colorOf(s.subject);
   const meta = [s.term, s.by ? s.by : '', opens[k] ? opens[k] + ' kez açıldı' : ''].filter(Boolean).map(esc).join(' · ');
+  const u = esc(viewUrl(s));
+  const link = `href="${u}" target="_blank" rel="noopener" data-open="${esc(k)}"`;
+  // HTML sunumların ilk sayfası önizlenir. sandbox: önizleme sitenin verilerine erişemez.
+  const preview = hasHttp(s.url) && /\.html?($|\?)/i.test(s.url)
+    ? `<iframe src="${esc(s.url)}" sandbox="allow-scripts" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no"></iframe>`
+    : `<span class="fallback">${esc(s.title)}</span>`;
   return `
-  <article class="video">
-    <a class="thumb" href="${esc(viewUrl(s))}" target="_blank" rel="noopener" data-open="${esc(k)}" style="--c:${c}" aria-label="${esc(s.title)} sunumunu aç">
-      <span class="toprow"><span class="subj">${esc(s.subject || 'Genel')}</span>${isNew(s) ? '<span class="new">Yeni</span>' : ''}${s.slides ? `<span class="dur">${s.slides} slayt</span>` : ''}</span>
-      <span class="big-t">${esc(s.title)}</span>
-    </a>
-    <div class="info">
-      <button class="avatar" type="button" style="--c:${c}" data-channel="${esc(s.subject || '')}" aria-label="${esc(s.subject || '')} sayfasına git">${esc(initials(s.subject))}</button>
-      <div>
-        <h2 class="vtitle"><a href="${esc(viewUrl(s))}" target="_blank" rel="noopener" data-open="${esc(k)}">${esc(s.title)}</a></h2>
-        <p class="vmeta">${esc(s.subject || '')}${meta ? ' · ' + meta : ''}</p>
-        ${s.desc ? `<p class="vmeta">${esc(s.desc)}</p>` : ''}
-        <div class="vactions">
-          <button class="act like" type="button" aria-pressed="${liked}" data-act="like" data-key="${esc(k)}">${HEART(liked)} ${liked ? 'Beğenildi' : 'Beğen'}</button>
-          <button class="act" type="button" aria-pressed="${saved}" data-act="save" data-key="${esc(k)}">${BOOK(saved)} ${saved ? 'Kaydedildi' : 'Kaydet'}</button>
-          <a class="act open" href="${esc(viewUrl(s))}" target="_blank" rel="noopener" data-open="${esc(k)}">Sunumu aç →</a>
-        </div>
+  <article class="deck" style="--c:${c}">
+    <a class="cover" ${link} aria-label="${esc(s.title)} sunumunu aç">${preview}${isNew(s) ? '<span class="new">Yeni</span>' : ''}</a>
+    <div class="body">
+      <h2 class="vtitle"><a ${link}>${esc(s.title)}</a></h2>
+      <p class="vmeta">${esc(s.subject || 'Genel')}${meta ? ' · ' + meta : ''}</p>
+      ${s.desc ? `<p class="vmeta">${esc(s.desc)}</p>` : ''}
+      <div class="vactions">
+        <a class="act open" ${link}>Sunumu aç</a>
+        <button class="act like" type="button" aria-label="Beğen" aria-pressed="${liked}" data-act="like" data-key="${esc(k)}">${HEART(liked)}</button>
+        <button class="act" type="button" aria-label="Kaydet" aria-pressed="${saved}" data-act="save" data-key="${esc(k)}">${BOOK(saved)}</button>
       </div>
     </div>
   </article>`;
