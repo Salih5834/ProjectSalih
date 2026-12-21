@@ -178,12 +178,120 @@
   .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
   .body .vactions{margin-top:auto;padding-top:10px;flex-wrap:nowrap}
   .body .act.open{width:auto;flex:1}
+
+  /* ---------- Projeler ızgarası ---------- */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;padding-bottom:96px}
+  .tile{position:relative;aspect-ratio:1;border-radius:14px;background:var(--c);color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;overflow:hidden;transition:transform .2s ease}
+  .tile::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 90% 0%,rgba(255,255,255,.25),transparent 55%);pointer-events:none}
+  .tile:hover{transform:translateY(-2px)}
+  .tile small{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85;position:relative;z-index:1}
+  .tile b{font-family:var(--display);font-weight:900;font-size:16px;line-height:1.1;letter-spacing:-.02em;position:relative;z-index:1;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .tile i{position:absolute;top:10px;left:10px;z-index:1;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#fff;color:var(--ink);padding:3px 8px;border-radius:999px}
+
+  /* ---------- Ortak küçük parçalar ---------- */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 16px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;border:1px solid var(--line);background:transparent;padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted-dark);touch-action:manipulation;transition:all .2s ease}
+  .chip[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+  .toast{position:fixed;left:50%;bottom:28px;z-index:60;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:11px 20px;border-radius:999px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:opacity .2s ease,transform .25s ease;white-space:nowrap}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  @keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  #app.vin{animation:vin .3s ease}
+  .dh,.mtop,.tabbar,.sheet,.sheet-bg{display:none}
+
+  @media (max-width:720px){
+    html{-webkit-tap-highlight-color:transparent}
+    button,a{touch-action:manipulation}
+    body{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+    .toast{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+
+    /* üst bar */
+    .topbar .wrap{height:auto;min-height:58px;padding-top:9px;padding-bottom:9px;gap:10px}
+    .topbar .nav{display:none}
+    .topbar .brand-txt{display:inline}
+    .mtop{display:flex;gap:6px;margin-left:auto}
+    .mtop button{width:42px;height:42px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--ink)}
+    .mtop button:active{background:var(--line)}
+    .mtop svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .topbar .search{display:none;order:3;flex-basis:100%;max-width:none;margin-left:0}
+    body[data-route="kesfet"] .topbar .search,
+    body[data-route="projeler"] .topbar .search{display:block}
+    .search input{padding:13px 16px 13px 44px;font-size:16px}
+
+    /* ana sayfa */
+    .hero-band{border-radius:22px;padding:22px 20px;margin-top:12px;gap:16px}
+    .hero-band h1{font-size:clamp(38px,12.5vw,54px)}
+    .hero-sub{font-size:14px;margin-top:10px}
+    .hero-stats{gap:26px}
+    .hero-stats b{font-size:32px}
+    .stories{padding-top:16px;margin:0 -16px;padding-left:16px;padding-right:16px;gap:14px}
+    .section-title{margin:24px 0 14px;font-size:19px}
+
+    /* kartlar: Instagram gönderisi gibi */
+    .feed{grid-template-columns:1fr;gap:16px;padding-bottom:24px}
+    .deck{border-radius:22px}
+    .dh{display:flex;align-items:center;gap:11px;padding:12px 14px}
+    .dh .mini{width:36px;height:36px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:900 15px var(--display);flex:none;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--c)}
+    .dh b{display:block;font-family:var(--display);font-weight:800;font-size:14px;line-height:1.2}
+    .dh small{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+    .cover{border-bottom:0}
+    .body{padding:12px 14px 14px}
+    .vtitle{font-size:17px}
+    .m1{display:none}
+    .body .vactions{gap:8px}
+    .act{min-height:46px;min-width:46px;justify-content:center;padding:0 16px}
+    .act.open{font-size:15px;font-weight:700}
+    .act svg{width:19px;height:19px}
+    .chip{padding:10px 17px}
+
+    /* projeler ızgarası */
+    .tiles{grid-template-columns:repeat(3,1fr);gap:3px;margin:0 -16px;padding-bottom:24px}
+    .tile{border-radius:0;padding:9px}
+    .tile b{font-size:13px}
+    .tile small{font-size:9px}
+    footer{padding-bottom:24px}
+
+    /* yüzen alt bar */
+    .tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:40;height:70px;padding:0 4px;align-items:stretch;border-radius:35px;
+      background:color-mix(in srgb,var(--paper) 78%,transparent);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+      border:1px solid var(--line);box-shadow:0 14px 36px rgba(0,0,0,.22);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+    body.bar-hide .tabbar{transform:translateY(calc(100% + 24px))}
+    .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--muted-dark);font-size:10.5px;font-weight:600;letter-spacing:.01em}
+    .tab .ic{width:52px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .2s ease,color .2s ease,transform .15s ease}
+    .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .tab:active .ic{transform:scale(.88)}
+    .tab[aria-current="true"]{color:var(--ink)}
+    .tab[aria-current="true"] .ic{background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--accent)}
+    .tab[aria-current="true"] svg{stroke-width:2.4}
+    .tab.center .ic{background:var(--ink);color:var(--paper);width:56px}
+    .tab.center[aria-current="true"] .ic{background:var(--accent);color:#fff}
+    .tab .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--paper);font-family:var(--display);font-weight:900;font-size:12px;border:2px solid transparent}
+    body.sheet-open .tab .av{border-color:var(--accent)}
+
+    /* menü paneli */
+    .sheet-bg{display:block;position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s ease}
+    .sheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--card);border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+    body.sheet-open{overflow:hidden}
+    body.sheet-open .sheet-bg{opacity:1;pointer-events:auto}
+    body.sheet-open .sheet{transform:none}
+    .sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 8px}
+    .sheet button{display:flex;width:100%;align-items:center;gap:14px;padding:17px 4px;border:0;border-bottom:1px solid var(--line);background:none;font-size:16px;font-weight:600;text-align:left}
+    .sheet button:last-child{border-bottom:0}
+    .sheet button:active{opacity:.6}
+    .sheet button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    .sheet button .aa{width:22px;text-align:center;font-family:var(--display);font-weight:900;font-size:16px;flex:none}
+    .sheet button em{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:var(--muted)}
+  }
 </style>
  </head>
  <body>
   <header class="topbar">
    <div class="wrap">
-    <a class="brand" href="#/" aria-label="Ana sayfa"> <span class="brand-mark">P<b>S</b></span><span class="brand-txt">ProjectSalih</span> </a> <label class="search"> 
+    <a class="brand" href="#/" aria-label="Ana sayfa"> <span class="brand-mark">P<b>S</b></span><span class="brand-txt">ProjectSalih</span> </a>
+    <div class="mtop">
+     <button type="button" id="mSearch" aria-label="Ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4-4"/></svg></button>
+     <button type="button" id="mTheme" aria-label="Açık / Koyu tema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.8 6.8 0 0 0 10 10z"/></svg></button>
+    </div> <label class="search"> 
      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
      </svg> 
@@ -202,6 +310,31 @@
     <span>ProjectSalih · <span id="year">2026 — 2027 Eğitim Yılı</span></span> <span id="updated"></span>
    </div>
   </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <nav class="tabbar" aria-label="Mobil menü">
+   <button type="button" class="tab" data-route="home" aria-label="Ana sayfa" onclick="tabGo('#/')">
+    <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Ana sayfa
+   </button>
+   <button type="button" class="tab" data-route="kesfet" aria-label="Keşfet" onclick="tabGo('#/kesfet')">
+    <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span>Keşfet
+   </button>
+   <button type="button" class="tab center" data-route="projeler" aria-label="Projeler" onclick="tabGo('#/projeler')">
+    <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></span>Projeler
+   </button>
+   <button type="button" class="tab" data-route="kaydedilenler" aria-label="Kaydedilenler" onclick="tabGo('#/kaydedilenler')">
+    <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></span>Kaydedilen
+   </button>
+   <button type="button" class="tab" id="tabMenu" aria-label="Menü" aria-haspopup="dialog">
+    <span class="ic"><span class="av" id="tabAv">S</span></span>Menü
+   </button>
+  </nav>
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-label="Menü">
+   <div class="grab"></div>
+   <button type="button" id="shTheme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.8 6.8 0 0 0 10 10z"/></svg>Açık / Koyu tema</button>
+   <button type="button" id="shBig"><span class="aa" aria-hidden="true">Aa</span><span>Büyük yazı</span><em id="shBigState"></em></button>
+   <button type="button" id="shAdmin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.6 7.5 9 4.3-1.4 7.5-4.5 7.5-9V6z"/></svg>Yönetici</button>
+  </div>
   <script>
 /* ============================================================
    AYARLAR
@@ -267,10 +400,11 @@ function card(s){
     : `<span class="fallback">${esc(s.title)}</span>`;
   return `
   <article class="deck" style="--c:${c}">
+    <div class="dh"><span class="mini">${esc(initials(s.subject))}</span><div><b>${esc(s.subject || 'Genel')}</b><small>${meta || 'Sunum'}</small></div></div>
     <a class="cover" ${link} aria-label="${esc(s.title)} sunumunu aç">${preview}${isNew(s) ? '<span class="new">Yeni</span>' : ''}</a>
     <div class="body">
       <h2 class="vtitle"><a ${link}>${esc(s.title)}</a></h2>
-      <p class="vmeta">${esc(s.subject || 'Genel')}${meta ? ' · ' + meta : ''}</p>
+      <p class="vmeta m1">${esc(s.subject || 'Genel')}${meta ? ' · ' + meta : ''}</p>
       ${s.desc ? `<p class="vmeta">${esc(s.desc)}</p>` : ''}
       <div class="vactions">
         <a class="act open" ${link}>Sunumu aç</a>
@@ -342,6 +476,23 @@ function viewSaved(){
   return `<div class="section-title">Kaydedilenler</div><div class="feed">${body}</div>`;
 }
 
+let subjFilter = '';
+function chips(){
+  const subs = subjects();
+  if (subs.length < 2) return '';
+  if (subjFilter && !subs.includes(subjFilter)) subjFilter = '';
+  return `<div class="chips" role="group" aria-label="Ders filtresi">${['', ...subs].map(x =>
+    `<button type="button" class="chip" data-chip="${esc(x)}" aria-pressed="${subjFilter === x}" style="--c:${x ? colorOf(x) : 'var(--ink)'}">${esc(x || 'Hepsi')}</button>`).join('')}</div>`;
+}
+function viewProjects(){
+  if (!SUNUMLAR.length) return `<div class="section-title">Projeler</div><div class="feed">${emptyCard()}</div>`;
+  const items = filtered(SUNUMLAR).filter(s => !subjFilter || s.subject === subjFilter);
+  const tiles = items.map(s => `<a class="tile" style="--c:${colorOf(s.subject)}" href="${esc(viewUrl(s))}" target="_blank" rel="noopener" data-open="${esc(keyOf(s))}">${isNew(s) ? '<i>Yeni</i>' : ''}<small>${esc(s.subject || 'Genel')}</small><b>${esc(s.title)}</b></a>`).join('');
+  return `<div class="section-title">Projeler <small>${items.length} sunum</small></div>
+    ${chips()}
+    <div class="tiles">${tiles || '<p class="note">Sonuç yok.</p>'}</div>`;
+}
+
 function viewChannel(subj){
   const items = SUNUMLAR.filter(s => s.subject === subj);
   const c = colorOf(subj);
@@ -364,10 +515,12 @@ function banner(subj, c, n){
 /* ---- Çizim ---- */
 function render(){
   const r = route();
-  document.querySelectorAll('.nav button[data-route]').forEach(b => b.setAttribute('aria-current', String(b.dataset.route === (r.name === 'ders' ? 'home' : r.name))));
+  document.body.dataset.route = r.name;
+  document.querySelectorAll('.nav button[data-route], .tabbar button[data-route]').forEach(b => b.setAttribute('aria-current', String(b.dataset.route === (r.name === 'ders' ? 'home' : r.name))));
   let html;
   if (r.name === 'kesfet') html = viewDiscover();
   else if (r.name === 'kaydedilenler') html = viewSaved();
+  else if (r.name === 'projeler') html = viewProjects();
   else if (r.name === 'ders') html = viewChannel(r.arg);
   else html = viewHome();
   $('app').innerHTML = html;
@@ -377,16 +530,17 @@ function render(){
 
 /* ---- Tıklamalar: beğen, kaydet, abone ol, açılış sayısı ---- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-act], [data-open], [data-channel]');
+  const t = e.target.closest('[data-act], [data-open], [data-channel], [data-chip]');
   if (!t) return;
+  if (t.dataset.chip !== undefined){ subjFilter = t.dataset.chip; buzz(); return render(); }
   if (t.dataset.channel !== undefined && t.tagName === 'BUTTON'){ go('#/ders/' + encodeURIComponent(t.dataset.channel)); return; }
   if (t.dataset.open !== undefined){
     const o = read(KEY.opens); o[t.dataset.open] = (o[t.dataset.open] || 0) + 1; write(KEY.opens, o);
     return render();
   }
   const act = t.dataset.act;
-  if (act === 'like'){ const v = read(KEY.likes); v[t.dataset.key] ? delete v[t.dataset.key] : v[t.dataset.key] = true; write(KEY.likes, v); }
-  if (act === 'save'){ const v = read(KEY.saves); v[t.dataset.key] ? delete v[t.dataset.key] : v[t.dataset.key] = true; write(KEY.saves, v); }
+  if (act === 'like'){ const v = read(KEY.likes); v[t.dataset.key] ? delete v[t.dataset.key] : v[t.dataset.key] = true; write(KEY.likes, v); toast(v[t.dataset.key] ? 'Beğenildi' : 'Beğeni kaldırıldı'); buzz(); }
+  if (act === 'save'){ const v = read(KEY.saves); v[t.dataset.key] ? delete v[t.dataset.key] : v[t.dataset.key] = true; write(KEY.saves, v); toast(v[t.dataset.key] ? 'Kaydedilenlere eklendi' : 'Kaydedilenlerden çıkarıldı'); buzz(); }
   if (act === 'sub'){ const v = read(KEY.subs); v[t.dataset.subject] ? delete v[t.dataset.subject] : v[t.dataset.subject] = true; write(KEY.subs, v); }
   if (act) render();
 });
@@ -424,6 +578,35 @@ setTheme(localStorage.getItem(KEY.theme) || (matchMedia('(prefers-color-scheme: 
 function setBig(on){ document.body.classList.toggle('big', on); $('big').setAttribute('aria-pressed', String(on)); $('big').textContent = on ? 'Normal yazı' : 'Büyük yazı'; }
 $('big').onclick = () => { const on = !document.body.classList.contains('big'); setBig(on); try { localStorage.setItem(KEY.big, on ? '1' : '0'); } catch {} };
 setBig(localStorage.getItem(KEY.big) === '1');
+
+/* ---- Mobil alt bar ---- */
+function buzz(){ try { navigator.vibrate && navigator.vibrate(8); } catch {} }
+let toastT;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1600); }
+function tabGo(h){ buzz(); closeSheet(); go(h); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+$('mSearch').onclick = () => { go('#/kesfet'); window.scrollTo({ top: 0 }); setTimeout(() => $('q').focus(), 60); };
+$('mTheme').onclick = () => $('theme').click();
+/* Aşağı kaydırınca alt bar saklanır, yukarı kaydırınca geri gelir */
+(() => {
+  let last = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY, d = y - last;
+    if (Math.abs(d) < 8) return;
+    document.body.classList.toggle('bar-hide', d > 0 && y > 140);
+    last = y;
+  }, { passive: true });
+})();
+/* Sayfa geçişinde yumuşak giriş */
+window.addEventListener('hashchange', () => { const a = $('app'); a.classList.remove('vin'); void a.offsetWidth; a.classList.add('vin'); document.body.classList.remove('bar-hide'); });
+function openSheet(){ $('shBigState').textContent = document.body.classList.contains('big') ? 'Açık' : 'Kapalı'; document.body.classList.add('sheet-open'); }
+function closeSheet(){ document.body.classList.remove('sheet-open'); }
+$('tabAv').textContent = initials(CONFIG.owner);
+$('tabMenu').onclick = () => document.body.classList.contains('sheet-open') ? closeSheet() : openSheet();
+$('sheetBg').onclick = closeSheet;
+$('shTheme').onclick = () => { $('theme').click(); closeSheet(); };
+$('shBig').onclick = () => { $('big').click(); $('shBigState').textContent = document.body.classList.contains('big') ? 'Açık' : 'Kapalı'; };
+$('shAdmin').onclick = () => { closeSheet(); $('adminBtn').click(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
 /* ---- Başlat ---- */
 window.addEventListener('hashchange', render);
