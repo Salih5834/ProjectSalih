@@ -237,6 +237,11 @@ function route(){
 function go(hash){ if (location.hash === hash) render(); else location.hash = hash; }
 
 /* ---- Kartlar ---- */
+function viewUrl(s){
+  if (!hasHttp(s.url)) return '#';
+  if (!/\.pptx?($|\?)/i.test(s.url)) return s.url;
+  return 'https://view.officeapps.live.com/op/view.aspx?src=' + encodeURIComponent(new URL(s.url, location.href).href);
+}
 function card(s){
   const k = keyOf(s), likes = read(KEY.likes), saves = read(KEY.saves), opens = read(KEY.opens);
   const liked = !!likes[k], saved = !!saves[k];
@@ -244,20 +249,20 @@ function card(s){
   const meta = [s.term, s.by ? s.by : '', opens[k] ? opens[k] + ' kez açıldı' : ''].filter(Boolean).map(esc).join(' · ');
   return `
   <article class="video">
-    <a class="thumb" href="${esc(hasHttp(s.url) ? s.url : '#')}" target="_blank" rel="noopener" data-open="${esc(k)}" style="--c:${c}" aria-label="${esc(s.title)} sunumunu aç">
+    <a class="thumb" href="${esc(viewUrl(s))}" target="_blank" rel="noopener" data-open="${esc(k)}" style="--c:${c}" aria-label="${esc(s.title)} sunumunu aç">
       <span class="toprow"><span class="subj">${esc(s.subject || 'Genel')}</span>${isNew(s) ? '<span class="new">Yeni</span>' : ''}${s.slides ? `<span class="dur">${s.slides} slayt</span>` : ''}</span>
       <span class="big-t">${esc(s.title)}</span>
     </a>
     <div class="info">
       <button class="avatar" type="button" style="--c:${c}" data-channel="${esc(s.subject || '')}" aria-label="${esc(s.subject || '')} sayfasına git">${esc(initials(s.subject))}</button>
       <div>
-        <h2 class="vtitle"><a href="${esc(hasHttp(s.url) ? s.url : '#')}" target="_blank" rel="noopener" data-open="${esc(k)}">${esc(s.title)}</a></h2>
+        <h2 class="vtitle"><a href="${esc(viewUrl(s))}" target="_blank" rel="noopener" data-open="${esc(k)}">${esc(s.title)}</a></h2>
         <p class="vmeta">${esc(s.subject || '')}${meta ? ' · ' + meta : ''}</p>
         ${s.desc ? `<p class="vmeta">${esc(s.desc)}</p>` : ''}
         <div class="vactions">
           <button class="act like" type="button" aria-pressed="${liked}" data-act="like" data-key="${esc(k)}">${HEART(liked)} ${liked ? 'Beğenildi' : 'Beğen'}</button>
           <button class="act" type="button" aria-pressed="${saved}" data-act="save" data-key="${esc(k)}">${BOOK(saved)} ${saved ? 'Kaydedildi' : 'Kaydet'}</button>
-          <a class="act open" href="${esc(hasHttp(s.url) ? s.url : '#')}" target="_blank" rel="noopener" data-open="${esc(k)}">Sunumu aç →</a>
+          <a class="act open" href="${esc(viewUrl(s))}" target="_blank" rel="noopener" data-open="${esc(k)}">Sunumu aç →</a>
         </div>
       </div>
     </div>
@@ -485,7 +490,7 @@ function panel(){
     <label for="f-subject">Ders</label><input id="f-subject" type="text" placeholder="Tarih, Fen Bilimleri…">
     <label for="f-term">Dönem</label><input id="f-term" type="text" placeholder="1. Dönem">
     <label for="f-desc">Açıklama</label><input id="f-desc" type="text">
-    <label for="f-files">Dosya(lar) *</label><input id="f-files" type="file" multiple>
+    <label for="f-files">Zip, HTML veya PPTX dosyası *</label><input id="f-files" type="file" multiple>
     <label style="font-weight:500"><input id="f-dir" type="checkbox"> Tek tek dosya yerine bütün klasörü seç</label>
     <div class="msg" id="admMsg"></div>
     <div class="row"><button class="btn" id="upBtn">Yükle</button><button class="btn g" id="lsBtn">Listeyi yönet</button><button class="btn g" id="outBtn">Çıkış</button></div>`;
@@ -494,6 +499,42 @@ function panel(){
   $('lsBtn').onclick = manage;
   $('upBtn').onclick = doUpload;
 }
+let zipLib;
+function loadZip(){
+  return zipLib || (zipLib = new Promise((ok, fail) => {
+    const el = document.createElement('script');
+    el.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    el.onload = () => ok(window.JSZip);
+    el.onerror = () => { zipLib = null; el.remove(); fail(new Error('Zip kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.')); };
+    document.head.appendChild(el);
+  }));
+}
+const skip = p => p.split('/').some(x => x === '__MACOSX' || x === '..' || x.startsWith('.') || x.startsWith('~$') || x === 'Thumbs.db');
+async function collect(files){
+  const out = [];
+  for (const f of files){
+    if (/\.zip$/i.test(f.name)){
+      say('Zip açılıyor: ' + f.name);
+      const zip = await (await loadZip()).loadAsync(f);
+      let list = Object.values(zip.files).filter(z => !z.dir && !skip(z.name));
+      // Zip içinde tek bir ana klasör varsa onu atla
+      const root = list.length ? list[0].name.split('/')[0] + '/' : '';
+      const cut = list.every(z => z.name.startsWith(root)) ? root.length : 0;
+      const pre = files.length > 1 ? slug(f.name.replace(/\.zip$/i, '')) + '/' : '';
+      list.forEach(z => out.push({ path: pre + z.name.slice(cut), data: () => z.async('arraybuffer') }));
+    } else {
+      const p = f.webkitRelativePath ? f.webkitRelativePath.split('/').slice(1).join('/') : f.name;
+      if (!skip(p)) out.push({ path: p, data: () => f.arrayBuffer() });
+    }
+  }
+  return out;
+}
+// Kart olacak dosyalar: index.html varsa o klasörün diğer HTML'leri onun sayfası sayılır
+function viewable(paths){
+  const indexDirs = paths.filter(p => /(^|\/)index\.html?$/i.test(p)).map(p => p.slice(0, p.lastIndexOf('/') + 1));
+  return paths.filter(p => /\.pptx?$/i.test(p) || (/\.html?$/i.test(p) &&
+    (/(^|\/)index\.html?$/i.test(p) || !indexDirs.some(d => p.startsWith(d)))));
+}
 async function doUpload(){
   const title = $('f-title').value.trim();
   const files = [...$('f-files').files].filter(f => !f.name.startsWith('.'));
@@ -501,20 +542,30 @@ async function doUpload(){
   if (files.some(f => f.size > 50 * 1024 * 1024)) return say('Dosya başına en fazla 50 MB.', true);
   $('upBtn').disabled = true;
   try {
-    const rels = files.map(f => f.webkitRelativePath ? f.webkitRelativePath.split('/').slice(1).join('/') : f.name);
-    const entry = rels.find(r => r.toLowerCase() === 'index.html') || rels.find(r => /\.html?$/i.test(r)) || rels[0];
+    const items = await collect(files);
+    const shown = viewable(items.map(x => x.path));
+    if (!shown.length) throw new Error('İçinde HTML veya PPTX dosyası bulunamadı.');
+    if (items.length > 200) throw new Error('En fazla 200 dosya yüklenebilir.');
     const dir = 'sunumlar/' + slug(title) + '-' + Date.now().toString(36);
-    for (let i = 0; i < files.length; i++){
-      say(`Yükleniyor ${i + 1}/${files.length}: ${rels[i]}`);
-      await putFile(dir + '/' + rels[i], b64(await files[i].arrayBuffer()), 'Sunum dosyası: ' + title);
+    // "_" ile başlayan klasörlerin GitHub Pages'te görünmesi için
+    if (items.some(x => /(^|\/)_/.test(x.path))) await putFile('.nojekyll', '', 'Pages ayarı');
+    for (let i = 0; i < items.length; i++){
+      say(`Yükleniyor ${i + 1}/${items.length}: ${items[i].path}`);
+      const data = await items[i].data();
+      if (data.byteLength > 50 * 1024 * 1024) throw new Error('50 MB sınırını aşan dosya: ' + items[i].path);
+      await putFile(dir + '/' + items[i].path, b64(data), 'Sunum dosyası: ' + title);
     }
     say('Liste güncelleniyor…');
     const list = await getList();
-    list.push({ title, subject: $('f-subject').value.trim(), term: $('f-term').value.trim(), desc: $('f-desc').value.trim(),
-                url: dir + '/' + entry.split('/').map(encodeURIComponent).join('/'), by: CONFIG.owner, added: new Date().toISOString().slice(0, 10) });
+    shown.forEach(p => {
+      const name = p.split('/').pop().replace(/\.[^.]+$/, '');
+      list.push({ title: shown.length > 1 ? title + ' – ' + name : title,
+        subject: $('f-subject').value.trim(), term: $('f-term').value.trim(), desc: $('f-desc').value.trim(),
+        url: dir + '/' + p.split('/').map(encodeURIComponent).join('/'), by: CONFIG.owner, added: new Date().toISOString().slice(0, 10) });
+    });
     await saveList(list, 'Sunum eklendi: ' + title);
     SUNUMLAR = list; render(); panel();
-    say('Tamam! Sunum yüklendi. Sitenin güncellenmesi 1–2 dakika sürebilir.');
+    say(`Tamam! ${shown.length} sunum eklendi. Sitenin güncellenmesi 1–2 dakika sürebilir.`);
   } catch (e) { say(e.message, true); $('upBtn').disabled = false; }
 }
 async function manage(){
